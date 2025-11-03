@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BrainyQuiz - Interactive Quiz Game</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(to right, #4A00E0, #8E2DE2);
+            color: white;
+            padding: 25px;
+            text-align: center;
+            position: relative;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .score-container {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .main-content {
+            padding: 30px;
+        }
+
+        .screen {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        .welcome-screen {
+            text-align: center;
+        }
+
+        .welcome-screen h2 {
+            color: #4A00E0;
+            margin-bottom: 20px;
+            font-size: 2rem;
+        }
+
+        .welcome-screen p {
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #555;
+        }
+
+        .categories {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .category {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .category:hover {
+            transform: translateY(-5px);
+            border-color: #4A00E0;
+            box-shadow: 0 5px 15px rgba(74, 0, 224, 0.1);
+        }
+
+        .category i {
+            font-size: 2.5rem;
+            color: #4A00E0;
+            margin-bottom: 10px;
+        }
+
+        .category h3 {
+            font-size: 1.2rem;
+            color: #333;
+        }
+
+        .btn {
+            background: linear-gradient(to right, #4A00E0, #8E2DE2);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(74, 0, 224, 0.3);
+        }
+
+        .btn-large {
+            padding: 15px 40px;
+            font-size: 1.2rem;
+        }
+
+        .quiz-screen .question-container {
+            margin-bottom: 30px;
+        }
+
+        .question-number {
+            color: #4A00E0;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .question-text {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 15px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+        }
+
+        .option:hover {
+            border-color: #4A00E0;
+            background: #f0f2ff;
+        }
+
+        .option.correct {
+            background: #d4edda;
+            border-color: #28a745;
+            color: #155724;
+        }
+
+        .option.incorrect {
+            background: #f8d7da;
+            border-color: #dc3545;
+            color: #721c24;
+        }
+
+        .option-letter {
+            width: 30px;
+            height: 30px;
+            background: #4A00E0;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-weight: bold;
+        }
+
+        .option-text {
+            flex-grow: 1;
+        }
+
+        .quiz-controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        .progress-container {
+            margin-top: 20px;
+            background: #f0f0f0;
+            border-radius: 10px;
+            height: 10px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(to right, #4A00E0, #8E2DE2);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .results-screen {
+            text-align: center;
+        }
+
+        .results-screen h2 {
+            color: #4A00E0;
+            margin-bottom: 20px;
+            font-size: 2rem;
+        }
+
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: linear-gradient(to right, #4A00E0, #8E2DE2);
+            margin: 0 auto 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 10px 20px rgba(74, 0, 224, 0.2);
+        }
+
+        .score-value {
+            font-size: 2.5rem;
+        }
+
+        .score-text {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        .results-details {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        .feedback {
+            margin-top: 20px;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .excellent {
+            color: #28a745;
+        }
+
+        .good {
+            color: #17a2b8;
+        }
+
+        .average {
+            color: #ffc107;
+        }
+
+        .poor {
+            color: #dc3545;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .pulse {
+            animation: pulse 0.5s ease;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                border-radius: 10px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .categories {
+                grid-template-columns: 1fr;
+            }
+            
+            .quiz-controls {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-brain"></i> BrainyQuiz</h1>
+            <p class="subtitle">Test your knowledge with our interactive quiz game</p>
+            <div class="score-container">
+                Score: <span id="score">0</span>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <!-- Welcome Screen -->
+            <div class="screen welcome-screen active" id="welcome-screen">
+                <h2>Welcome to BrainyQuiz!</h2>
+                <p>Challenge yourself with our curated questions from various categories. Select a category to begin your quiz journey!</p>
+                
+                <div class="categories">
+                    <div class="category" data-category="general">
+                        <i class="fas fa-globe"></i>
+                        <h3>General Knowledge</h3>
+                    </div>
+                    <div class="category" data-category="science">
+                        <i class="fas fa-flask"></i>
+                        <h3>Science</h3>
+                    </div>
+                    <div class="category" data-category="history">
+                        <i class="fas fa-landmark"></i>
+                        <h3>History</h3>
+                    </div>
+                    <div class="category" data-category="entertainment">
+                        <i class="fas fa-film"></i>
+                        <h3>Entertainment</h3>
+                    </div>
+                </div>
+                
+                <button class="btn btn-large" id="start-btn">Start Quiz</button>
+            </div>
+
+            <!-- Quiz Screen -->
+            <div class="screen quiz-screen" id="quiz-screen">
+                <div class="question-container">
+                    <div class="question-number">Question <span id="current-question">1</span> of <span id="total-questions">10</span></div>
+                    <div class="question-text" id="question-text">What is the capital of France?</div>
+                    
+                    <div class="options" id="options-container">
+                        <div class="option" data-option="A">
+                            <div class="option-letter">A</div>
+                            <div class="option-text">Paris</div>
+                        </div>
+                        <div class="option" data-option="B">
+                            <div class="option-letter">B</div>
+                            <div class="option-text">London</div>
+                        </div>
+                        <div class="option" data-option="C">
+                            <div class="option-letter">C</div>
+                            <div class="option-text">Berlin</div>
+                        </div>
+                        <div class="option" data-option="D">
+                            <div class="option-letter">D</div>
+                            <div class="option-text">Madrid</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="progress-container">
+                    <div class="progress-bar" id="progress-bar"></div>
+                </div>
+                
+                <div class="quiz-controls">
+                    <button class="btn" id="prev-btn" disabled><i class="fas fa-arrow-left"></i> Previous</button>
+                    <button class="btn" id="next-btn">Next <i class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+
+            <!-- Results Screen -->
+            <div class="screen results-screen" id="results-screen">
+                <h2>Quiz Completed!</h2>
+                
+                <div class="score-circle">
+                    <div class="score-value" id="final-score">0</div>
+                    <div class="score-text">Your Score</div>
+                </div>
+                
+                <div class="results-details">
+                    <div class="result-item">
+                        <span>Total Questions:</span>
+                        <span id="total-questions-result">10</span>
+                    </div>
+                    <div class="result-item">
+                        <span>Correct Answers:</span>
+                        <span id="correct-answers">0</span>
+                    </div>
+                    <div class="result-item">
+                        <span>Wrong Answers:</span>
+                        <span id="wrong-answers">0</span>
+                    </div>
+                    <div class="result-item">
+                        <span>Percentage:</span>
+                        <span id="percentage">0%</span>
+                    </div>
+                </div>
+                
+                <div class="feedback" id="feedback">Keep practicing to improve your knowledge!</div>
+                
+                <button class="btn btn-large" id="restart-btn">Play Again</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Quiz data
+        const quizData = {
+            general: [
+                {
+                    question: "What is the capital of France?",
+                    options: ["Paris", "London", "Berlin", "Madrid"],
+                    correct: 0
+                },
+                {
+                    question: "Which planet is known as the Red Planet?",
+                    options: ["Venus", "Mars", "Jupiter", "Saturn"],
+                    correct: 1
+                },
+                {
+                    question: "Who painted the Mona Lisa?",
+                    options: ["Vincent van Gogh", "Pablo Picasso", "Leonardo da Vinci", "Michelangelo"],
+                    correct: 2
+                },
+                {
+                    question: "What is the largest ocean on Earth?",
+                    options: ["Atlantic Ocean", "Indian Ocean", "Arctic Ocean", "Pacific Ocean"],
+                    correct: 3
+                },
+                {
+                    question: "Which element has the chemical symbol 'O'?",
+                    options: ["Gold", "Oxygen", "Osmium", "Oganesson"],
+                    correct: 1
+                }
+            ],
+            science: [
+                {
+                    question: "What is the chemical symbol for gold?",
+                    options: ["Go", "Gd", "Au", "Ag"],
+                    correct: 2
+                },
+                {
+                    question: "What is the hardest natural substance on Earth?",
+                    options: ["Gold", "Iron", "Diamond", "Platinum"],
+                    correct: 2
+                },
+                {
+                    question: "Which gas do plants absorb from the atmosphere?",
+                    options: ["Oxygen", "Nitrogen", "Carbon Dioxide", "Hydrogen"],
+                    correct: 2
+                },
+                {
+                    question: "What is the speed of light?",
+                    options: ["299,792,458 m/s", "150,000,000 m/s", "1,080,000,000 km/h", "300,000 km/s"],
+                    correct: 0
+                },
+                {
+                    question: "Which planet has the most moons?",
+                    options: ["Jupiter", "Saturn", "Uranus", "Neptune"],
+                    correct: 1
+                }
+            ],
+            history: [
+                {
+                    question: "In which year did World War II end?",
+                    options: ["1944", "1945", "1946", "1947"],
+                    correct: 1
+                },
+                {
+                    question: "Who was the first President of the United States?",
+                    options: ["Thomas Jefferson", "John Adams", "George Washington", "James Madison"],
+                    correct: 2
+                },
+                {
+                    question: "The ancient civilization of Mesopotamia was located in which modern-day country?",
+                    options: ["Egypt", "Greece", "Iraq", "Iran"],
+                    correct: 2
+                },
+                {
+                    question: "Who discovered America in 1492?",
+                    options: ["Vasco da Gama", "Christopher Columbus", "Ferdinand Magellan", "James Cook"],
+                    correct: 1
+                },
+                {
+                    question: "Which empire was ruled by Julius Caesar?",
+                    options: ["Greek Empire", "Roman Empire", "Ottoman Empire", "Byzantine Empire"],
+                    correct: 1
+                }
+            ],
+            entertainment: [
+                {
+                    question: "Which actor played Iron Man in the Marvel Cinematic Universe?",
+                    options: ["Chris Evans", "Chris Hemsworth", "Robert Downey Jr.", "Mark Ruffalo"],
+                    correct: 2
+                },
+                {
+                    question: "Which TV series features houses Stark, Lannister, and Targaryen?",
+                    options: ["The Witcher", "Vikings", "Game of Thrones", "The Crown"],
+                    correct: 2
+                },
+                {
+                    question: "Who is known as the 'Queen of Pop'?",
+                    options: ["Beyoncé", "Madonna", "Lady Gaga", "Rihanna"],
+                    correct: 1
+                },
+                {
+                    question: "Which video game features a character named Mario?",
+                    options: ["Sonic the Hedgehog", "The Legend of Zelda", "Super Mario Bros.", "Donkey Kong"],
+                    correct: 2
+                },
+                {
+                    question: "Which movie won the Academy Award for Best Picture in 2020?",
+                    options: ["Parasite", "1917", "Joker", "Once Upon a Time in Hollywood"],
+                    correct: 0
+                }
+            ]
+        };
+
+        // DOM elements
+        const welcomeScreen = document.getElementById('welcome-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultsScreen = document.getElementById('results-screen');
+        const startBtn = document.getElementById('start-btn');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const scoreElement = document.getElementById('score');
+        const currentQuestionElement = document.getElementById('current-question');
+        const totalQuestionsElement = document.getElementById('total-questions');
+        const questionTextElement = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const progressBar = document.getElementById('progress-bar');
+        const finalScoreElement = document.getElementById('final-score');
+        const totalQuestionsResult = document.getElementById('total-questions-result');
+        const correctAnswersElement = document.getElementById('correct-answers');
+        const wrongAnswersElement = document.getElementById('wrong-answers');
+        const percentageElement = document.getElementById('percentage');
+        const feedbackElement = document.getElementById('feedback');
+        const categories = document.querySelectorAll('.category');
+
+        // Quiz state
+        let currentCategory = 'general';
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let userAnswers = [];
+        let questions = [];
+
+        // Initialize the quiz
+        function initQuiz() {
+            questions = [...quizData[currentCategory]];
+            currentQuestionIndex = 0;
+            score = 0;
+            userAnswers = new Array(questions.length).fill(null);
+            updateScore();
+            showScreen(quizScreen);
+            loadQuestion();
+        }
+
+        // Show a specific screen
+        function showScreen(screen) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            screen.classList.add('active');
+        }
+
+        // Load the current question
+        function loadQuestion() {
+            const question = questions[currentQuestionIndex];
+            currentQuestionElement.textContent = currentQuestionIndex + 1;
+            totalQuestionsElement.textContent = questions.length;
+            questionTextElement.textContent = question.question;
+            
+            // Update progress bar
+            const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
+            progressBar.style.width = `${progress}%`;
+            
+            // Clear options
+            optionsContainer.innerHTML = '';
+            
+            // Add options
+            question.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'option';
+                optionElement.setAttribute('data-option', String.fromCharCode(65 + index));
+                
+                // Check if user has already answered this question
+                const isAnswered = userAnswers[currentQuestionIndex] !== null;
+                const isSelected = userAnswers[currentQuestionIndex] === index;
+                const isCorrect = index === question.correct;
+                
+                if (isAnswered && isSelected) {
+                    optionElement.classList.add(isCorrect ? 'correct' : 'incorrect');
+                } else if (isAnswered && isCorrect) {
+                    optionElement.classList.add('correct');
+                }
+                
+                optionElement.innerHTML = `
+                    <div class="option-letter">${String.fromCharCode(65 + index)}</div>
+                    <div class="option-text">${option}</div>
+                `;
+                
+                if (!isAnswered) {
+                    optionElement.addEventListener('click', () => selectOption(index));
+                }
+                
+                optionsContainer.appendChild(optionElement);
+            });
+            
+            // Update navigation buttons
+            prevBtn.disabled = currentQuestionIndex === 0;
+            nextBtn.textContent = currentQuestionIndex === questions.length - 1 ? 'Finish' : 'Next';
+        }
+
+        // Handle option selection
+        function selectOption(optionIndex) {
+            const question = questions[currentQuestionIndex];
+            userAnswers[currentQuestionIndex] = optionIndex;
+            
+            if (optionIndex === question.correct) {
+                score++;
+                updateScore();
+            }
+            
+            loadQuestion();
+        }
+
+        // Update score display
+        function updateScore() {
+            scoreElement.textContent = score;
+        }
+
+        // Show results
+        function showResults() {
+            const totalQuestions = questions.length;
+            const correctAnswers = score;
+            const wrongAnswers = totalQuestions - correctAnswers;
+            const percentage = Math.round((correctAnswers / totalQuestions) * 100);
+            
+            finalScoreElement.textContent = score;
+            totalQuestionsResult.textContent = totalQuestions;
+            correctAnswersElement.textContent = correctAnswers;
+            wrongAnswersElement.textContent = wrongAnswers;
+            percentageElement.textContent = `${percentage}%`;
+            
+            // Set feedback based on score
+            if (percentage >= 90) {
+                feedbackElement.textContent = "Outstanding! You're a quiz master!";
+                feedbackElement.className = "feedback excellent";
+            } else if (percentage >= 70) {
+                feedbackElement.textContent = "Great job! You know your stuff!";
+                feedbackElement.className = "feedback good";
+            } else if (percentage >= 50) {
+                feedbackElement.textContent = "Good effort! Keep learning!";
+                feedbackElement.className = "feedback average";
+            } else {
+                feedbackElement.textContent = "Keep practicing to improve your knowledge!";
+                feedbackElement.className = "feedback poor";
+            }
+            
+            showScreen(resultsScreen);
+        }
+
+        // Event listeners
+        startBtn.addEventListener('click', initQuiz);
+        
+        categories.forEach(category => {
+            category.addEventListener('click', () => {
+                currentCategory = category.getAttribute('data-category');
+                categories.forEach(c => c.style.borderColor = '#e9ecef');
+                category.style.borderColor = '#4A00E0';
+            });
+        });
+
+        prevBtn.addEventListener('click', () => {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                loadQuestion();
+            }
+        });
+
+        nextBtn.addEventListener('click', () => {
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        });
+
+        restartBtn.addEventListener('click', () => {
+            showScreen(welcomeScreen);
+        });
+
+        // Set default category
+        categories[0].style.borderColor = '#4A00E0';
+    </script>
+</body>
+</html>
